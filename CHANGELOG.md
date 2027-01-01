@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.3
+
+- Pause rendering when unfocused and adapt frame pacing to the display.
+- Use a lightweight 2D graphics preset at full texture resolution.
+- Reuse sustained audio voices and HUD text, and only resize the forest when needed.
+
 ## 1.0.0-beta.2
 
 - Mix and write WAV files in the background using one-second blocks.

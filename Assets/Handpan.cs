@@ -33,6 +33,18 @@ public sealed class Handpan
     readonly GameObject host;
     readonly List<Ring> rings = new List<Ring>();
 
+    // Keep sustained notes separate from the short strike voices.
+    readonly Stack<AudioSource> idle = new Stack<AudioSource>();
+
+    AudioSource Rent()
+    {
+        if (idle.Count > 0) return idle.Pop();
+        var voice = host.AddComponent<AudioSource>();
+        voice.playOnAwake = false;
+        voice.loop = true;
+        return voice;
+    }
+
     public Handpan(GameObject camera, FireflyTake recorder)
     {
         host = camera;
@@ -56,7 +68,7 @@ public sealed class Handpan
         take.Log(clip, pitch, gain, delay);
         if (!held) return null;
 
-        var ring = new Ring(host, sound.ring, pitch, gain, take);
+        var ring = new Ring(this, sound.ring, pitch, gain, take);
         rings.Add(ring);
         return ring;
     }
@@ -74,13 +86,13 @@ public sealed class Handpan
         readonly FireflyTake take;
         readonly AudioClip clip;
         readonly float pitch, gain, start;
-        readonly GameObject host;
+        readonly Handpan owner;
         AudioSource source;
         float released = -1f;
 
-        public Ring(GameObject host, AudioClip clip, float pitch, float gain, FireflyTake take)
+        public Ring(Handpan owner, AudioClip clip, float pitch, float gain, FireflyTake take)
         {
-            this.host = host;
+            this.owner = owner;
             this.clip = clip;
             this.pitch = pitch;
             this.gain = gain;
@@ -109,14 +121,13 @@ public sealed class Handpan
             float age = take.Seconds - start;
             if (released >= 0 && (released <= Delay || age >= released + Tail))
             {
-                if (source) Object.Destroy(source);
+                Dispose();
                 return true;
             }
             if (age < Delay) return false;
             if (!source)
             {
-                source = host.AddComponent<AudioSource>();
-                source.loop = true;
+                source = owner.Rent();
                 source.clip = clip;
                 source.timeSamples = (int)(age * pitch * clip.frequency) % clip.samples;
                 source.pitch = pitch;
@@ -129,7 +140,11 @@ public sealed class Handpan
 
         public void Dispose()
         {
-            if (source) Object.Destroy(source);
+            if (!source) return;
+            source.Stop();
+            source.clip = null;
+            owner.idle.Push(source);
+            source = null;
         }
     }
 
@@ -137,5 +152,6 @@ public sealed class Handpan
     {
         foreach (var ring in rings) ring.Dispose();
         rings.Clear();
+        while (idle.Count > 0) Object.Destroy(idle.Pop());
     }
 }

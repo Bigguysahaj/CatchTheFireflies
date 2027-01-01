@@ -34,6 +34,9 @@ public partial class Firefly
     }
 
     GUIStyle lettering;
+    readonly GUIContent label = new GUIContent();
+    int shownScore = -1, shownGoal = -1, shownSecond = -1;
+    string count, timer;
     Font interfaceFont;
     Texture2D gramophone;
     string lastPitch;
@@ -56,17 +59,13 @@ public partial class Firefly
             lettering = new GUIStyle { alignment = TextAnchor.MiddleCenter };
         }
         lettering.font = serif || !interfaceFont ? scoreFont : interfaceFont;
-        // Sample large glyphs at half scale for smoother curves on small screens.
-        Matrix4x4 original = GUI.matrix;
-        GUI.matrix = original * Matrix4x4.Scale(new Vector3(.5f,.5f,1f));
-        r = new Rect(r.x * 2, r.y * 2, r.width * 2, r.height * 2);
-        lettering.fontSize = size * 2;
+        lettering.fontSize = size;
         lettering.normal.textColor = color;
         r.x = Mathf.Round(r.x);
         r.y = Mathf.Round(r.y);
         // Paint directly so display text never enters the skin's hover state.
-        lettering.Draw(r, new GUIContent(text), false, false, false, false);
-        GUI.matrix = original;
+        label.text = text;
+        lettering.Draw(r, label, false, false, false, false);
     }
 
     void DrawGramophone()
@@ -118,8 +117,16 @@ public partial class Firefly
         if (menuOpen) { DrawMenu(); return; }
         DrawPins();
         if (Button(new Rect(12,12,88,30), "Studio")) menuOpen = true;
-        if (take.Recording)
-            TextAt(new Rect(Screen.width - 114, 12, 104, 30), "●  " + Mathf.FloorToInt(take.Seconds / 60) + ":" + ((int)take.Seconds % 60).ToString("00"), 16, gold);
+        if (take.Recording && Event.current.type == EventType.Repaint)
+        {
+            int seconds = Mathf.FloorToInt(take.Seconds);
+            if (seconds != shownSecond)
+            {
+                shownSecond = seconds;
+                timer = "●  " + seconds / 60 + ":" + (seconds % 60).ToString("00");
+            }
+            TextAt(new Rect(Screen.width - 114, 12, 104, 30), timer, 16, gold);
+        }
         if (Time.unscaledTime < noticeUntil)
             TextAt(new Rect(0,Screen.height-32,Screen.width,26), notice, 16, ivory);
     }
@@ -231,10 +238,16 @@ public partial class Firefly
 
     void DrawScore()
     {
+        if (Event.current.type != EventType.Repaint) return;
         int size = Mathf.Clamp(Mathf.RoundToInt(Screen.height * .076f), 32, 56);
         int center = Screen.width / 2;
         int top = Mathf.Clamp(Screen.height / 50, 6, 20);
-        string count = score.ToString("00") + " / " + targetScore.ToString("00");
+        if (shownScore != score || shownGoal != targetScore)
+        {
+            shownScore = score;
+            shownGoal = targetScore;
+            count = score.ToString("00") + " / " + targetScore.ToString("00");
+        }
         Rect area = new Rect(center - 110, top + 2, 220, size + 8);
         TextAt(area, count, size, ink, true);
         area.y -= 2;
