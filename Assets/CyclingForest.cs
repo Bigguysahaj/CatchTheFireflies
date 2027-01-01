@@ -55,6 +55,29 @@ public class CyclingForest : MonoBehaviour
     readonly Vector4[] lights = new Vector4[MaxLights];
     readonly Vector4[] lightColors = new Vector4[MaxLights];
 
+    Material original, display;
+
+    public void Answer(Vector3 position)
+    {
+        if (!band) return;
+        Bounds b = quad.bounds;
+        band.PlayNote((int)((position.x - b.min.x) / b.size.x * JazzBand.Notes));
+    }
+
+    public void SetVolume(float volume)
+    {
+        if (band) band.SetVolume(volume);
+    }
+
+    public void Restore()
+    {
+        enabled = false;
+        if (band) { band.SetVolume(0); Destroy(band); }
+        if (quad && original) quad.sharedMaterial = original;
+        GetComponent<ForestFrame>()?.Refresh();
+        Destroy(this);
+    }
+
     void Start()
     {
         quad = GetComponent<Renderer>();
@@ -71,7 +94,10 @@ public class CyclingForest : MonoBehaviour
 
         target = new RenderTexture((int)view.x, (int)view.y, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
         { name = "Cycling forest", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        quad.material.mainTexture = target;
+        original = quad.sharedMaterial;
+        display = quad.material;
+        display.mainTexture = target;
+        GetComponent<ForestFrame>()?.Refresh();
     }
 
     public void Show(Level next)
@@ -262,6 +288,7 @@ public class CyclingForest : MonoBehaviour
     void OnDestroy()
     {
         if (target != null) target.Release();
+        Destroy(display);
         Destroy(target);
         Destroy(material);
         FreeTextures();

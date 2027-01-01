@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.4
+
+- Switch between Original Forest, Cycling Forest and Jazz Street from Studio.
+- Play alongside a live band in Jazz Street. Replay isolates your handpan take.
+
 ## 1.0.0-beta.3
 
 - Pause rendering when unfocused and adapt frame pacing to the display.

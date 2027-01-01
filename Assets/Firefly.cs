@@ -162,6 +162,7 @@ public partial class Firefly : MonoBehaviour
         {
             pan.Tick();
             take.PollSave();
+            if (backdrop) backdrop.SetVolume(finished || take.Playing || take.Loading ? 0f : volume);
         }
         if (leader.finished) return;
         if (leader == this && take.Recording && take.Seconds >= 300f)
@@ -319,6 +320,7 @@ public partial class Firefly : MonoBehaviour
     {
         // Remember S at press time so releasing the key first is safe too.
         safePress = safe;
+        if (leader.backdrop) leader.backdrop.Answer(transform.position);
         isHeld = true;
         PlayNote(true);
         if (!safe) sparks.Play();

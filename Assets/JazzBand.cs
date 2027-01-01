@@ -65,6 +65,18 @@ public class JazzBand : MonoBehaviour
         start = AudioSettings.dspTime + 0.4;
     }
 
+    float master = 1f;
+    readonly float[] levels = new float[32];
+
+    // Also mute scheduled notes when listening to a saved handpan take.
+    public void SetVolume(float value)
+    {
+        if (master == value) return;
+        master = value;
+        for (int i = 0; i < voices.Length; i++)
+            if (voices[i]) voices[i].volume = levels[i] * master;
+    }
+
     void Update()
     {
         double now = AudioSettings.dspTime;
@@ -93,11 +105,12 @@ public class JazzBand : MonoBehaviour
 
     void Play(int clip, int midi, float volume, double at, int channel)
     {
+        levels[nextVoice] = volume;
         var v = voices[nextVoice];
         nextVoice = (nextVoice + 1) % voices.Length;
         v.Stop();
         v.clip = clips[clip];
-        v.volume = volume;
+        v.volume = volume * master;
         v.pitch = midi == 0 ? 1f : Mathf.Pow(2f, (midi - ClipMidi[clip]) / 12f);
         v.PlayScheduled(at);
         coming.Add(new Flash { time = at, channel = channel });

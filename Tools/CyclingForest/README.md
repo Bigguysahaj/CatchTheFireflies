@@ -11,9 +11,9 @@ by the moon and the fireflies. There are two levels:
 
 ## Use it in the game
 
-Add the `CyclingForest` component to the quad that shows `Forest.png` and choose its `level`.
-To change level during play, call `Show(CyclingForest.Level.JazzStreet)`. The band starts and
-stops by itself.
+Press Esc and choose a background in the Scene row. Firefly.Menu.cs attaches
+CyclingForest at runtime and restores the painting when you choose Original Forest.
+Leave the saved quad unchanged. The jazz accompaniment is live only.
 
 Fireflies are found by the object name `Glow`; if yours are named differently, fill in the
 component's `fireflies` list. On the jazz street, clicking a firefly plays a note from the

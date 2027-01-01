@@ -5,7 +5,9 @@ public class ForestFrame : MonoBehaviour
 {
     int width, heightPixels;
 
-    void OnEnable() => width = -1;
+    public void Refresh() => width = -1;
+
+    void OnEnable() => Refresh();
 
     void Update()
     {

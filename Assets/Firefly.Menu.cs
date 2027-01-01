@@ -131,12 +131,44 @@ public partial class Firefly
             TextAt(new Rect(0,Screen.height-32,Screen.width,26), notice, 16, ivory);
     }
 
+    enum Environment { Original, Cycling, Jazz }
+    Environment environment;
+    CyclingForest backdrop;
+
+    // Swap only the background so the current take and all pins survive.
+    void SelectEnvironment(Environment next)
+    {
+        if (environment == next) return;
+        var frame = Object.FindFirstObjectByType<ForestFrame>();
+        if (!frame) return;
+        if (next == Environment.Original)
+        {
+            backdrop.Restore();
+            backdrop = null;
+        }
+        else
+        {
+            if (!backdrop) backdrop = frame.gameObject.AddComponent<CyclingForest>();
+            backdrop.clicksPlayNotes = false;
+            backdrop.Show(next == Environment.Jazz ? CyclingForest.Level.JazzStreet : CyclingForest.Level.Forest);
+        }
+        environment = next;
+    }
+
     void DrawMenu()
     {
         Fill(new Rect(0,0,Screen.width,Screen.height),new Color(0,.025f,.055f,.67f));
         Matrix4x4 old = GUI.matrix;
-        float zoom = Mathf.Min(1.45f, Screen.width / 770f, Screen.height / 450f);
-        GUI.matrix = Matrix4x4.TRS(new Vector3(Screen.width/2f-373*zoom,Screen.height/2f-211*zoom,0),Quaternion.identity,new Vector3(zoom,zoom,1));
+        float zoom = Mathf.Min(1.45f, Screen.width / 770f, Screen.height / 512f);
+        GUI.matrix = Matrix4x4.TRS(new Vector3(Screen.width/2f-373*zoom,Screen.height/2f-244*zoom,0),Quaternion.identity,new Vector3(zoom,zoom,1));
+        Fill(new Rect(0,432,746,56),ink);
+        TextAt(new Rect(0,442,132,36),"Scene",21,ivory,true);
+        if (Button(new Rect(132,442,194,36),"Original Forest",environment == Environment.Original))
+            SelectEnvironment(Environment.Original);
+        if (Button(new Rect(334,442,194,36),"Cycling Forest",environment == Environment.Cycling))
+            SelectEnvironment(Environment.Cycling);
+        if (Button(new Rect(536,442,194,36),"Jazz Street",environment == Environment.Jazz))
+            SelectEnvironment(Environment.Jazz);
         DrawControls();
         Fill(new Rect(0,0,380,422),ink);
         Fill(new Rect(0,0,380,2),gold);
@@ -172,7 +204,7 @@ public partial class Firefly
             ? "Play last recording" : take.Message + " - retry")) take.PlayLatest();
         if (Button(new Rect(20,329,166,31),"Stop all pins")) StopPins();
         if (Button(new Rect(194,329,166,31),"Recordings folder")) ShowRecordings();
-        if (!take.Loading && Button(new Rect(20,370,340,35),"Back to forest",true))
+        if (!take.Loading && Button(new Rect(20,370,340,35),"Back to game",true))
         {
             if (take.Playing) take.Replay();
             menuOpen = false;
@@ -195,7 +227,7 @@ public partial class Firefly
         ControlRow(7,"Esc","Open or close Studio");
         TextAt(new Rect(390,332,356,23),"Repeat a pin shortcut to turn it off.",14,gold);
         TextAt(new Rect(390,356,356,23),"Three regular taps earn one catch.",14,ivory);
-        TextAt(new Rect(390,380,356,23),"WAV auto-saves at the goal or 5 minutes.",14,ivory);
+        TextAt(new Rect(390,380,356,23),environment == Environment.Jazz ? "Live jazz • WAV saves handpan only." : "WAV auto-saves at the goal or 5 minutes.",14,ivory);
     }
 
     void ControlRow(int row, string key, string action)

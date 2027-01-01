@@ -48,4 +48,4 @@ The game pauses in the background. It follows displays up to 60 Hz and targets 6
 
 ## Cycling forest and jazz street
 
-The saved scene starts with the original painted forest. To try the alternate scenes, attach CyclingForest to the background quad and select Forest or JazzStreet in the Inspector. The jazz level adds its band automatically. See the [scene guide](Tools/CyclingForest/README.md) for the art tools and note controls.
+The saved scene starts with the original painted forest. Press **Esc** and use the **Scene** row to switch between **Original Forest**, **Cycling Forest** and **Jazz Street**. Switch mid-song without losing your score, pins or recording. The live band and its answering notes follow the volume slider and mute during playback. WAVs contain the handpan performance only. See the [scene guide](Tools/CyclingForest/README.md) for the art tools and note controls.
