@@ -91,8 +91,9 @@ public sealed class Handpan
         // Share the envelope with WAV export so long presses are audible in replay.
         public static float Level(float age, float release)
         {
-            float rise = Mathf.SmoothStep(0f, 1f, (Mathf.Min(age, release) - Delay) / .37f);
-            float fade = 1f - Mathf.Clamp01((age - release) / Tail);
+            float t = System.Math.Clamp((System.Math.Min(age, release) - Delay) / .37f, 0f, 1f);
+            float rise = t * t * (3f - 2f * t);
+            float fade = 1f - System.Math.Clamp((age - release) / Tail, 0f, 1f);
             return rise * fade * fade;
         }
 

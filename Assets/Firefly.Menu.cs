@@ -202,8 +202,16 @@ public partial class Firefly
         if (!gramophone) gramophone = Resources.Load<Texture2D>("Gramophone");
         if (gramophone) GUI.DrawTexture(new Rect(142,6,116,116),gramophone,ScaleMode.ScaleToFit);
         TextAt(new Rect(0,125,400,42),"Your forest song",32,ivory,true);
-        TextAt(new Rect(0,171,400,24),score + " caught   /   " + (timeLimit ? "Time limit   /   " : "") + take.Message,16,gold);
-        if (take.Message == "WAV saved" && Button(new Rect(46,208,308,40),take.Playing ? "Stop playback" : "Listen to your song", true)) take.Replay();
+        TextAt(new Rect(0,171,400,24),score + " caught   /   " + (timeLimit ? "Time limit   /   " : "") + (take.Loading ? "Loading WAV" : take.Message),16,gold);
+        if (take.Saving || take.Loading)
+        {
+            float progress = Mathf.PingPong(Time.unscaledTime * .9f, 1f);
+            Fill(new Rect(88,226,224,3), new Color(.14f,.27f,.3f));
+            Fill(new Rect(88 + 176 * progress,226,48,3), gold);
+            GUI.matrix = old;
+            return;
+        }
+        if (take.Ready && Button(new Rect(46,208,308,40),take.Playing ? "Stop playback" : "Listen to your song", true)) take.Replay();
         if (Button(new Rect(46,259,148,34),"Open folder")) ShowRecordings();
         if (Button(new Rect(206,259,148,34),"Play again")) NewRound();
         GUI.matrix = old;

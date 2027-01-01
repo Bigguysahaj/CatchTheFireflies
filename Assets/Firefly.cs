@@ -159,7 +159,11 @@ public partial class Firefly : MonoBehaviour
     void Update()
     {
         if (!leader || leader.take == null) return;
-        if (leader == this) pan.Tick();
+        if (leader == this)
+        {
+            pan.Tick();
+            take.PollSave();
+        }
         if (leader.finished) return;
         if (leader == this && take.Recording && take.Seconds >= 300f)
         {
