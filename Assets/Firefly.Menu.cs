@@ -21,7 +21,7 @@ public partial class Firefly
 
     bool Blocked()
     {
-        if (finished || menuOpen || take.Playing) return true;
+        if (finished || menuOpen || take.Playing || take.Loading) return true;
         Vector3 p = Input.mousePosition;
         return p.y > Screen.height - 50 && p.x < 112;
     }
@@ -108,6 +108,8 @@ public partial class Firefly
         if (finished) { DrawFinale(); return; }
         if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
         {
+            if (take.Loading) return;
+            if (take.Playing) take.Replay();
             menuOpen = !menuOpen;
             Event.current.Use();
         }
@@ -154,10 +156,20 @@ public partial class Firefly
         {
             if (Button(new Rect(20,285,340,33),"Finish song & save WAV")) FinishRound();
         }
-        else TextAt(new Rect(0,285,380,33),"Recording starts on your first note",15,gold);
+        else if (take.Loading) TextAt(new Rect(0,285,380,33),"Loading WAV...",15,gold);
+        else if (take.Playing)
+        {
+            if (Button(new Rect(20,285,340,33),"Stop playback")) take.Replay();
+        }
+        else if (Button(new Rect(20,285,340,33),string.IsNullOrEmpty(take.Message) || take.Message == "WAV saved"
+            ? "Play last recording" : take.Message + " - retry")) take.PlayLatest();
         if (Button(new Rect(20,329,166,31),"Stop all pins")) StopPins();
         if (Button(new Rect(194,329,166,31),"Recordings folder")) ShowRecordings();
-        if (Button(new Rect(20,370,340,35),"Back to forest",true)) menuOpen = false;
+        if (!take.Loading && Button(new Rect(20,370,340,35),"Back to forest",true))
+        {
+            if (take.Playing) take.Replay();
+            menuOpen = false;
+        }
         GUI.matrix = old;
     }
 

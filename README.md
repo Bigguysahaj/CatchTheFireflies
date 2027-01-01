@@ -44,7 +44,7 @@ The [learning guide](Firefly-Guide.md) includes experiments with intervals, timi
 
 ## Beta notes
 
-The game targets 60 FPS. Rendering a long recording can briefly pause the results screen. The Windows build is unsigned. See the [changelog](CHANGELOG.md) and [asset notes](CREDITS.md).
+The game targets 60 FPS. WAVs export in the background. Before your first note, open Studio and select **Play last recording** to hear your latest saved take. The Windows build is unsigned. See the [changelog](CHANGELOG.md) and [asset notes](CREDITS.md).
 
 ## Cycling forest and jazz street
 

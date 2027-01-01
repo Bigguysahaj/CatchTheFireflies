@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.2
+
+- Mix and write WAV files in the background using one-second blocks.
+- Load previous songs only when you select Play last recording in Studio.
+
 ## 1.0.0-beta.1
 
 First playable Windows beta of If Ten Million Fireflies.

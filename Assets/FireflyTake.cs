@@ -76,6 +76,21 @@ public class FireflyTake
         float duration = hit.release > 0 ? hit.release + Handpan.Ring.Tail : hit.clip.length / hit.pitch;
         return hit.frame + Mathf.CeilToInt(duration * Rate);
     }
+    public void PlayLatest()
+    {
+        if (Recording || Saving || Loading || Playing) return;
+        Message = "";
+        string folder = Folder;
+        loading = System.Threading.Tasks.Task.Run(() =>
+        {
+            string latest = null;
+            if (Directory.Exists(folder))
+                foreach (string path in Directory.EnumerateFiles(folder, "Fireflies-*.wav"))
+                    if (string.CompareOrdinal(path, latest) > 0) latest = path;
+            return latest == null ? null : ReadPcm(latest);
+        });
+    }
+
     public void Replay()
     {
         if (Playing) player.Stop();
@@ -229,7 +244,9 @@ public class FireflyTake
         {
             try
             {
-                Preview(loading.GetAwaiter().GetResult());
+                byte[] pcm = loading.GetAwaiter().GetResult();
+                if (pcm == null) { Message = "No recordings yet"; return; }
+                Preview(pcm);
                 player.Play();
             }
             catch (Exception e) { Debug.LogWarning(e.Message); Message = "Playback unavailable"; }
