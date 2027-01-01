@@ -1,10 +1,10 @@
-"""Paints the forest as six indexed-colour layers (layers/0.png = sky ... 5.png = nearest).
+"""Paints the forest as six indexed-colour layers (layers/forest/0.png = sky ... 5.png = nearest).
 Open them in Aseprite or any indexed editor, or replace them, then run pack.py."""
 import math, os
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, zoom
-from palette import R, colours
+from palette import R, colours, use
 
 W, H = 704, 384            # canvas; the game shows 640x360, the rest is parallax margin
 rng = np.random.default_rng(11)
@@ -54,7 +54,7 @@ def clump(L, cx, cy, rx, ry, name, leaf=3, density=1.0, bright=1.0, shimmer=.25)
     lit = np.clip(.38 + .48*(u*mx + v*my) + rng.normal(0, .13, N), 0, 1) * bright
     for i in np.argsort(lit):
         x, y, q = cx + u[i]*rx, cy + v[i]*ry, lit[i]
-        if q > .55*bright and rng.random() < shimmer and name in ("tree", "mid"):
+        if "leaf" in R and q > .55*bright and rng.random() < shimmer and name in ("tree", "mid"):
             val = int(cyc("leaf", np.array((x*.9 + y*.5)/120 + rng.normal(0, .05))))
         else: val = s + int(np.clip(q*(n-1) + rng.random()*.6, 0, n-1))
         dab(L, x, y, rng.normal(1.2, .8), leaf + rng.random()*2, leaf*.34, val)
@@ -255,9 +255,11 @@ def front():
             for _ in range(7): dab(L, x+rng.normal(0, 7), y+rng.normal(0, 5), rng.normal(1.5, .6), 9+rng.random()*6, 2.6, R["front"][0]+rng.integers(0, 5))
     return L
 
+def save(scene, layers):
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "layers", scene); os.makedirs(here, exist_ok=True)
+    for i, L in enumerate(layers):
+        im = Image.fromarray(L, "P"); im.putpalette([v for c in colours() for v in c[:3]])
+        im.save(os.path.join(here, f"{i}.png"), transparency=bytes(c[3] for c in colours()))
+
 if __name__ == "__main__":
-    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "layers"); os.makedirs(here, exist_ok=True)
-    flat = [c for rgb in colours() for c in rgb]
-    for i, fn in enumerate((sky, far, cliff, clearing, near, front)):
-        im = Image.fromarray(fn(), "P"); im.putpalette(flat)
-        im.save(os.path.join(here, f"{i}.png"), transparency=0); print(i, fn.__name__)
+    use("forest"); save("forest", [fn() for fn in (sky, far, cliff, clearing, near, front)])

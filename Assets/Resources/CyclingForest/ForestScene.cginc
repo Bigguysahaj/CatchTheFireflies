@@ -27,9 +27,10 @@ float3 Fireflies(float2 p, float depth, float reach)
 void Layer(inout float3 col, float index, float2 p, float depth)
 {
     float id = floor(index * 255.0 + 0.5);
-    float3 c = tex2D(_Palette, float2((id + 0.5) / 256.0, 0.5)).rgb;
+    float4 c4 = tex2D(_Palette, float2((id + 0.5) / 256.0, 0.5));   // alpha: rain, glows, clear pixels
+    float3 c = c4.rgb;
     c += (c * 2.2 + 0.025) * Fireflies(p, depth, 46.0);
-    col = id > 0.5 ? c : col;
+    col = lerp(col, c, c4.a);
 }
 
 // One fog slab: two drifting noise octaves, thicker near the ground, lit by the moon
