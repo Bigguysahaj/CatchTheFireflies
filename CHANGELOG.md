@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0.0-beta.1
+
+First playable Windows beta of If Ten Million Fireflies.
+
+- Play up to seven moving fireflies in D minor or D major.
+- Layer sustained tones, repeating beats and live taps at 40–180 BPM.
+- Split a note, shuffle pitches or practise without catching.
+- Replay each round and save it as a WAV.
+- Limit gameplay to a target of 60 FPS.
+
+Known issue — rendering and saving the WAV can pause the game at the end of a round.

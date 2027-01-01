@@ -1,0 +1,38 @@
+# Unity regenerates these folders.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/UserSettings/
+/MemoryCaptures/
+/Recordings/
+/StudioBackup/
+/[Bb]uild*/
+/If Ten Million Fireflies*/
+/*.wav
+*.zip
+*.exe
+*.pdb
+*.log
+*.unitypackage
+*.apk
+*.aab
+
+# Local tools and credentials
+.github/modernize/
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln*
+*.user
+*.suo
+*.tmp
+*.bak
+.env*
+*.keystore
+*.pfx
+*.pem
+*.key
+.DS_Store
+Thumbs.db
