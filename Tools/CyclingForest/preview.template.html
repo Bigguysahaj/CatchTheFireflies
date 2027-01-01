@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cycling forest preview</title>
+<meta name="claude:search" content="Interactive pixel-art preview of a moonlit forest game background with a waterfall, stream and fireflies, animated by palette color cycling. Move the pointer to shift the layers and use sliders for fog, cycle speed and firefly light.">
+<style>
+html,body{margin:0;height:100%;background:#050b14;overflow:hidden;color:#cfe3da;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+main{height:100%;display:flex;flex-direction:column}
+#s{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;cursor:crosshair;touch-action:none}
+#g{position:absolute;pointer-events:none;image-rendering:auto}
+form{display:flex;flex-wrap:wrap;gap:8px 24px;padding:10px 16px;align-items:center;justify-content:center}
+label{display:flex;gap:8px;align-items:center;min-height:28px}
+input{accent-color:#e8b84a} input[type=range]{width:110px}
+:focus-visible{outline:2px solid #e8b84a;outline-offset:3px}
+</style></head><body><main>
+<div id="s"><canvas id="c" width="640" height="360" role="img" aria-label="Moonlit forest stream with fireflies and drifting fog"></canvas><canvas id="g"></canvas></div>
+<form>
+<label>Fog <input id="fog" type="range" min="0" max="2" step=".05" value="1"></label>
+<label>Cycle speed <input id="spd" type="range" min="0" max="3" step=".05" value="1"></label>
+<label>Firefly light <input id="lit" type="range" min="0" max="3" step=".05" value="1"></label>
+<label><input id="smooth" type="checkbox" checked> Smooth cycling</label>
+<label><input id="par" type="checkbox" checked> Parallax</label>
+</form></main>
+<script id="core" type="x">/*CORE*/</script>
+<script>
+const $=i=>document.getElementById(i), cv=$('c'), gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
+if(!gl) $('s').textContent='This preview needs WebGL 2, which this browser does not offer.';
+const raw=Uint8Array.from(atob("/*DATA*/"),c=>c.charCodeAt(0)), dv=new DataView(raw.buffer); let o=4;
+const u16=()=>{o+=2;return dv.getUint16(o-2,true)};
+const W=u16(),H=u16(),VW=u16(),VH=u16(),NS=u16(),R=[...Array(u16())].map(()=>{const s=u16(),n=u16();o+=4;return{s,n,v:dv.getFloat32(o-4,true)}});
+const base=raw.slice(o,o+=768), take=n=>raw.subarray(o,o+=n);
+const vs=`#version 300 es
+in vec2 a; out vec2 uv; void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}`;
+const fs=`#version 300 es
+precision highp float; precision highp sampler2D;
+#define float2 vec2
+#define float3 vec3
+#define float4 vec4
+#define lerp mix
+#define frac fract
+#define atan2 atan
+#define saturate(x) clamp(x,0.,1.)
+#define tex2D(s,u) textureLod(s,u,0.)
+uniform sampler2D _LayersA,_LayersB,_Palette,_Noise; uniform vec4 _View,_Canvas,_Pan,_Moon,_FogFar,_FogNear,_MoonColor,_Light[8],_LightColor[8]; uniform float _Clock,_Fog;
+in vec2 uv; out vec4 o;
+${$('core').textContent}
+void main(){o=vec4(Forest(uv),1);}`;
+const P=gl.createProgram();
+for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h)}
+gl.linkProgram(P);gl.useProgram(P);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const at=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(P,n), v4=(n,...v)=>gl.uniform4f(U(n),v[0],v[1],v[2]||0,v[3]||0);
+const tex=(i,n,w,h,d,f,wr)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,d);
+ for(const q of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,q,f);for(const q of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,q,wr);gl.uniform1i(U(n),i)};
+tex(0,'_LayersA',W,H,take(W*H*4),gl.NEAREST,gl.CLAMP_TO_EDGE);tex(1,'_LayersB',W,H,take(W*H*4),gl.NEAREST,gl.CLAMP_TO_EDGE);
+tex(2,'_Noise',NS,NS,take(NS*NS*4),gl.LINEAR,gl.REPEAT);tex(3,'_Palette',256,1,null,gl.NEAREST,gl.CLAMP_TO_EDGE);
+v4('_View',VW,VH);v4('_Canvas',W,H);v4('_Moon',420,288);v4('_FogFar',.20,.42,.52);v4('_FogNear',.08,.20,.27);v4('_MoonColor',.52,.68,.62);
+const pal=new Uint8Array(1024);for(let i=0;i<256;i++){for(let k=0;k<3;k++)pal[i*4+k]=base[i*3+k];pal[i*4+3]=255}
+function cycle(t){for(const r of R){const sh=(t*r.v)%r.n,w=Math.floor(sh),f=$('smooth').checked?sh-w:0;
+ for(let i=0;i<r.n;i++){const a=(i-w+2*r.n)%r.n,b=(a-1+r.n)%r.n;for(let k=0;k<3;k++)pal[(r.s+i)*4+k]=base[(r.s+a)*3+k]*(1-f)+base[(r.s+b)*3+k]*f}}
+ gl.activeTexture(gl.TEXTURE3);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,1,gl.RGBA,gl.UNSIGNED_BYTE,pal)}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches; if(still)$('par').checked=false;
+let mx=0,my=0,px=0,py=0,ct=0,clock=0,last=0;
+cv.onpointermove=e=>{const b=cv.getBoundingClientRect();mx=(e.clientX-b.left)/b.width*2-1;my=1-(e.clientY-b.top)/b.height*2};
+const g=$('g'),g2=g.getContext('2d');
+function fit(){const b=$('s').getBoundingClientRect();let k=Math.min(b.width/VW,b.height/VH);const w=Math.round(VW*k),h=Math.round(VH*k);cv.style.width=w+'px';cv.style.height=h+'px';g.style.width=w+'px';g.style.height=h+'px';g.width=w;g.height=h;
+ g.style.left=(b.width-w)/2+'px';g.style.top=(b.height-h)/2+'px'} onresize=fit;fit();
+const flies=[[170,150,0],[300,205,1],[405,140,2],[500,215,3],[345,75,4]];
+function draw(dt){clock+=dt;ct+=dt*$('spd').value;cycle(ct);
+ const on=$('par').checked,e=1-Math.exp(-2.5*dt);px+=((on?mx*.8+Math.sin(clock*.16)*.2:0)*26-px)*e;py+=((on?my:0)*8-py)*e;
+ v4('_Pan',px,py);gl.uniform1f(U('_Clock'),clock);gl.uniform1f(U('_Fog'),+$('fog').value);
+ const L=new Float32Array(32),C=new Float32Array(32);g2.clearRect(0,0,g.width,g.height);const k=g.width/VW;
+ flies.forEach(([x,y,s],i)=>{const X=x+Math.sin(clock*.31+s*2)*46+Math.sin(clock*.83+s)*12,Y=y+Math.cos(clock*.37+s*3)*28,p=.75+.25*Math.sin(clock*1.7+s*2);
+  L.set([X,Y,.42,p*$('lit').value],i*4);C.set([1,.78,.28,1],i*4);
+  const r=17*k,G=g2.createRadialGradient(X*k,(VH-Y)*k,0,X*k,(VH-Y)*k,r);G.addColorStop(0,`rgba(255,250,205,${p})`);G.addColorStop(.1,`rgba(255,226,120,${p*.85})`);G.addColorStop(.35,`rgba(255,180,50,${p*.2})`);G.addColorStop(1,'rgba(255,160,30,0)');g2.globalCompositeOperation='lighter';g2.fillStyle=G;g2.fillRect(X*k-r,(VH-Y)*k-r,2*r,2*r)});
+ gl.uniform4fv(U('_Light'),L);gl.uniform4fv(U('_LightColor'),C);gl.viewport(0,0,VW,VH);gl.drawArrays(gl.TRIANGLES,0,3)}
+window.step=draw;
+if(!location.hash.includes('manual'))requestAnimationFrame(function f(t){draw(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(f)});
+</script></body></html>
