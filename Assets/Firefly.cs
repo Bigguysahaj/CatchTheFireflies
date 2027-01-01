@@ -69,8 +69,7 @@ public partial class Firefly : MonoBehaviour
         // Copies already have a leader, so they never clone themselves.
         if (leader != null) return;
 
-        QualitySettings.vSyncCount = 0;  // Allow manual frame-rate control.
-        Application.targetFrameRate = 60; // Limit rendering to 60 FPS.
+        SetFramePacing(Screen.currentResolution.refreshRateRatio.value);
         
         leader = this;
         flies.Add(this);
@@ -332,8 +331,17 @@ public partial class Firefly : MonoBehaviour
         isHeld = false;
     }
 
+    // Follow the display up to 60 Hz. Cap faster or unknown displays ourselves.
+    static void SetFramePacing(double hz)
+    {
+        bool sync = hz > 0 && hz <= 60;
+        QualitySettings.vSyncCount = sync ? 1 : 0;
+        Application.targetFrameRate = sync ? -1 : 60;
+    }
+
     void OnApplicationFocus(bool focused)
     {
+        if (focused && leader == this) SetFramePacing(Screen.currentResolution.refreshRateRatio.value);
         if (!focused && isHeld) ReleaseNote();
     }
 
